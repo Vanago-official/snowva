@@ -1,0 +1,145 @@
+## Configuration file for snowva ❄
+# Remove the ; to change parameters.
+# With live-config = 1 snowva reloads this file by itself when you save it.
+# You can also press 'r' or send SIGUSR1.
+
+
+[general]
+
+# Auto reload config if the configuration file has changed. 1 = on, 0 = off.
+; live-config = 1
+
+# Accepts only non-negative values.
+; framerate = 60
+
+
+[snow]
+
+# How much snow: new flakes per second, per terminal column.
+# 0.05 = light snow, 0.15 = snowfall, 0.5 = blizzard.
+; density = 0.15
+
+# Fall speed in rows per second.
+; speed = 5
+
+# Random spread of speeds, 0 - 1. 0 = all flakes fall at the same speed.
+; speed_variation = 0.5
+
+# Wind in columns per second, negative blows to the left. Left/right arrows change it live.
+; wind = 0
+
+# How much each flake swings left and right while falling.
+; wobble = 1.2
+
+# Hard limit of flakes on screen at once.
+; max_flakes = 4000
+
+# Flake glyphs from small to big, separated by spaces. Small flakes fall slower.
+# Plain ASCII also works: glyphs = . * + *
+; glyphs = · ∗ ✻ ❅ ❆ ❄
+
+
+[drifts]
+
+# Snow piles up at the bottom of the terminal. 1 = on, 0 = off.
+; enable = 1
+
+# Max drift height in % of terminal height.
+; max_height = 25
+
+# How fast drifts melt, rows per second. 0 = they never melt.
+; melt = 0.01
+
+# How much one landed flake adds to the drift, in rows (big flakes add more).
+; flake_mass = 0.2
+
+# Drifts slide down so they stay smooth hills. 1 = on, 0 = off.
+; avalanche = 1
+
+
+[color]
+
+# Colors can be: black, blue, cyan, green, yellow, magenta, red, white, default
+# or a hex value like '#a8d8ff'. Hex needs a 256 color terminal.
+# 'default' keeps your terminal's own color.
+; background = default
+; foreground = '#e8f4ff'
+; drift = '#ffffff'
+
+# Gradient mode, up to 8 colors (gradient_color_1 .. gradient_color_8).
+# 0 = every flake uses 'foreground'.
+; gradient = 1
+; gradient_count = 6
+; gradient_color_1 = '#ffffff'
+; gradient_color_2 = '#d6ecff'
+; gradient_color_3 = '#a8d8ff'
+; gradient_color_4 = '#7cc4ff'
+; gradient_color_5 = '#56a8f5'
+; gradient_color_6 = '#3d86e0'
+
+# What the gradient follows:
+#   height - top of the screen is gradient_color_1, bottom is the last color
+#   column - left edge is gradient_color_1, right edge is the last color
+#   size   - small flakes get color 1, big flakes the last color
+; color_by = height
+
+
+[audio]
+
+# Off by default: the snow just falls.
+# 1 = the snow reacts to the music, like cava: every strip of the screen
+# is a frequency band (bass on the left, treble on the right).
+; enable = 0
+
+# Audio capturing method: 'pulse' (works with PipeWire via pipewire-pulse) or 'fifo'.
+#
+# pulse: 'source' is the source name, 'auto' = monitor of the default sink (what you hear).
+#        List sources with: pactl list sources short
+# fifo:  'source' is the path to the fifo, samples are 16 bit little endian stereo.
+#        For mpd: audio_output { type "fifo" name "snowva" path "/tmp/mpd.fifo" format "44100:16:2" }
+; method = pulse
+; source = auto
+
+# fifo only.
+; sample_rate = 44100
+
+# 'autosens' will attempt to decrease sensitivity if the bands peak. 1 = on, 0 = off
+; autosens = 1
+
+# Manual sensitivity in %. If autosens is enabled, this will only be the initial value.
+; sensitivity = 100
+
+# Number of frequency bands (0-512). 0 sets it to auto: one band per 'band_width' columns.
+; bands = 0
+; band_width = 2
+
+# Lower and higher cutoff frequencies for the lowest and the highest band.
+; lower_cutoff_freq = 50
+; higher_cutoff_freq = 10000
+
+# Extra flakes per second, per column, when a band is at full volume.
+; density = 5
+
+# Louder band = faster and bigger new flakes. 0 = off.
+; speed_boost = 1.5
+
+# Flakes already in the air speed up while their band is loud. 0 = off.
+; react = 1
+
+# Extra flakes thrown on a sudden hit (a kick, a snare). 0 = off.
+; burst = 4
+
+
+[smoothing]
+
+# Only used when [audio] is enabled.
+
+# Monstercat smoothing: loud bands spill into their neighbours. 0 = off, try 1.5
+; monstercat = 0
+; waves = 0
+
+# Noise reduction, int 0 - 100. Higher = smoother and slower, lower = faster and jumpier.
+; noise_reduction = 77
+
+# Gravity of the falling band values in %. Only changes how fast a band calms down.
+; gravity = 100
