@@ -256,3 +256,100 @@ int config_load(struct config *c, const char *path, char *err, size_t errlen) {
     if (rc) return rc;
     return validate(c, err, errlen);
 }
+
+int config_set(struct config *c, const char *section, const char *key, const char *val, char *err, size_t errlen) {
+    struct config next = *c;
+    char buf[512];
+    copy(buf, sizeof(buf), val);
+    if (apply(&next, section, key, buf, err, errlen)) return -1;
+    if (validate(&next, err, errlen)) return -1;
+    *c = next;
+    return 0;
+}
+
+/* Does `line` set `key` (commented out with ';' or not)? */
+static int line_sets(const char *line, const char *key) {
+    while (isspace((unsigned char)*line)) line++;
+    if (*line == ';') {
+        line++;
+        while (isspace((unsigned char)*line)) line++;
+    }
+    size_t n = strlen(key);
+    if (strncmp(line, key, n)) return 0;
+    line += n;
+    while (isspace((unsigned char)*line)) line++;
+    return *line == '=';
+}
+
+static int is_section(const char *line, char *name, size_t len) {
+    while (isspace((unsigned char)*line)) line++;
+    if (*line != '[') return 0;
+    const char *e = strchr(line, ']');
+    if (!e) return 0;
+    snprintf(name, len, "%.*s", (int)(e - line - 1), line + 1);
+    return 1;
+}
+
+int config_save_key(const char *path, const char *section, const char *key, const char *val, char *err,
+                    size_t errlen) {
+    char out_line[600];
+    int quote = strchr(val, '#') || strchr(val, ' ') || strchr(val, ';') || !*val;
+    snprintf(out_line, sizeof(out_line), quote ? "%s = '%s'\n" : "%s = %s\n", key, val);
+
+    /* Read the whole file as lines. */
+    FILE *f = fopen(path, "r");
+    char **lines = NULL;
+    size_t n = 0, cap = 0;
+    char buf[1024];
+    while (f && fgets(buf, sizeof(buf), f)) {
+        if (n == cap) lines = realloc(lines, (cap = cap ? cap * 2 : 128) * sizeof(char *));
+        lines[n++] = strdup(buf);
+    }
+    if (f) fclose(f);
+
+    /* Replace the key in its section; if missing, insert right after the section header. */
+    char cur[64] = "";
+    long hit = -1, header = -1;
+    for (size_t i = 0; i < n; i++) {
+        char name[64];
+        if (is_section(lines[i], name, sizeof(name))) {
+            snprintf(cur, sizeof(cur), "%s", name);
+            if (!strcmp(cur, section) && header < 0) header = i;
+            continue;
+        }
+        if (!strcmp(cur, section) && line_sets(lines[i], key)) {
+            /* Prefer an active line over a commented one. */
+            const char *p = lines[i];
+            while (isspace((unsigned char)*p)) p++;
+            if (hit < 0 || *p != ';') hit = i;
+        }
+    }
+
+    char tmp[1100];
+    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    mkdirs_for(path);
+    FILE *w = fopen(tmp, "w");
+    if (!w) {
+        snprintf(err, errlen, "cannot write %s: %s", tmp, strerror(errno));
+        for (size_t i = 0; i < n; i++) free(lines[i]);
+        free(lines);
+        return -1;
+    }
+    for (size_t i = 0; i < n; i++) {
+        if ((long)i == hit)
+            fputs(out_line, w);
+        else
+            fputs(lines[i], w);
+        if (hit < 0 && (long)i == header) fputs(out_line, w);
+    }
+    if (header < 0) fprintf(w, "\n[%s]\n%s", section, out_line);
+    fclose(w);
+    for (size_t i = 0; i < n; i++) free(lines[i]);
+    free(lines);
+
+    if (rename(tmp, path)) {
+        snprintf(err, errlen, "cannot replace %s: %s", path, strerror(errno));
+        return -1;
+    }
+    return 0;
+}

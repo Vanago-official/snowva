@@ -64,3 +64,8 @@ void config_defaults(struct config *c);
 /* Returns 0 on success. Writes a default config to `path` if it is missing. */
 int config_load(struct config *c, const char *path, char *err, size_t errlen);
 void config_default_path(char *buf, size_t len);
+/* Change one option in memory (validated). */
+int config_set(struct config *c, const char *section, const char *key, const char *val, char *err, size_t errlen);
+/* Write one option into the config file, keeping its comments. */
+int config_save_key(const char *path, const char *section, const char *key, const char *val, char *err,
+                    size_t errlen);

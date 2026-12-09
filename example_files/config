@@ -1,7 +1,7 @@
 ## Configuration file for snowva ❄
 # Remove the ; to change parameters.
 # With live-config = 1 snowva reloads this file by itself when you save it.
-# Press 'o' to open this file in $VISUAL / $EDITOR (nano if unset).
+# Press 'o' for the settings menu (changes are saved here), 'e' to open this file in $VISUAL / $EDITOR.
 # You can also press 'r' or send SIGUSR1.
 
 

@@ -27,3 +27,5 @@ void snow_free(struct snow *s);
 /* ncurses output */
 void draw_init_colors(const struct config *cfg);
 void draw_frame(const struct snow *s, const struct config *cfg, const char *status);
+/* Color name / '#rrggbb' / default to a curses color number (-1 = default). */
+int color_index(const char *s);

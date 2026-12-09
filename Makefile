@@ -5,7 +5,7 @@ PKGS = ncursesw fftw3 libpulse-simple
 CFLAGS += $(shell pkg-config --cflags $(PKGS)) -Ibuild
 LDLIBS = $(shell pkg-config --libs $(PKGS)) -lpthread -lm
 
-SRC = src/snowva.c src/config.c src/core.c src/input.c src/snow.c
+SRC = src/snowva.c src/config.c src/core.c src/input.c src/snow.c src/settings.c
 OBJ = $(SRC:src/%.c=build/%.o)
 
 snowva: $(OBJ)

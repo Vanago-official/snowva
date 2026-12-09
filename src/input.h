@@ -14,7 +14,7 @@ struct audio {
 
     volatile int terminate;
     volatile int error;
-    char errmsg[256];
+    char errmsg[300];
 
     char method[16];
     char source[256];

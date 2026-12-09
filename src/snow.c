@@ -197,7 +197,7 @@ static int nearest_8(int r, int g, int b) {
     return best;
 }
 
-static int parse_color(const char *s) {
+int color_index(const char *s) {
     static const char *names[] = {"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"};
     for (int i = 0; i < 8; i++)
         if (!strcmp(s, names[i])) return i;
@@ -213,12 +213,12 @@ void draw_init_colors(const struct config *cfg) {
     if (!has_colors()) return;
     start_color();
     use_default_colors();
-    int bg = parse_color(cfg->background);
+    int bg = color_index(cfg->background);
     init_pair(PAIR_BG, -1, bg);
-    init_pair(PAIR_FG, parse_color(cfg->foreground), bg);
-    init_pair(PAIR_DRIFT, parse_color(cfg->drift_color), bg);
-    init_pair(PAIR_STATUS, parse_color(cfg->foreground), bg);
-    for (int i = 0; i < cfg->gradient_count; i++) init_pair(PAIR_GRAD + i, parse_color(cfg->gradient_colors[i]), bg);
+    init_pair(PAIR_FG, color_index(cfg->foreground), bg);
+    init_pair(PAIR_DRIFT, color_index(cfg->drift_color), bg);
+    init_pair(PAIR_STATUS, color_index(cfg->foreground), bg);
+    for (int i = 0; i < cfg->gradient_count; i++) init_pair(PAIR_GRAD + i, color_index(cfg->gradient_colors[i]), bg);
     bkgd(COLOR_PAIR(PAIR_BG));
 }
 

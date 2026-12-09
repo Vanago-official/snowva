@@ -15,6 +15,7 @@
 #include "config.h"
 #include "core.h"
 #include "input.h"
+#include "settings.h"
 #include "snow.h"
 
 #define VERSION "0.1.0"
@@ -69,7 +70,8 @@ static void usage(void) {
            "  left / right    wind to the left / right\n"
            "  + / -           audio sensitivity (with [audio] enable = 1)\n"
            "  c               clear drifts\n"
-           "  o               open config in $VISUAL / $EDITOR\n"
+           "  o               settings (changes apply live and are saved)\n"
+           "  e               open config in $VISUAL / $EDITOR\n"
            "  r               reload config\n"
            "  q or ESC        quit\n");
 }
@@ -135,6 +137,9 @@ int main(int argc, char **argv) {
     double last_cfg_check = now();
     double last = now();
     char fatal[300] = "";
+    struct settings_ui ui = {0};
+    struct config prev_cfg = cfg;
+    int reapply = 0;
 
     while (!quit_flag) {
         double t0 = now();
@@ -143,30 +148,52 @@ int main(int argc, char **argv) {
         if (w != snow.w || h != snow.h) snow_resize(&snow, &cfg, w, h);
 
         /* keys */
-        int ch;
-        while ((ch = getch()) != ERR) {
+        wint_t wc;
+        int r;
+        while ((r = get_wch(&wc)) != ERR) {
+            int is_key = r == KEY_CODE_YES;
+            int ch = (int)wc;
+            if (ui.open) {
+                int res = settings_key(&ui, &cfg, path, ch, is_key);
+                if (res == SETTINGS_CHANGED) {
+                    /* our own save must not look like an outside edit */
+                    cfg_mtime = mtime_of(path);
+                    reapply = 1;
+                } else if (res == SETTINGS_EDITOR) {
+                    open_config(path);
+                    reload_flag = 1;
+                    last = now();
+                }
+                continue;
+            }
+            if (is_key) {
+                switch (ch) {
+                case KEY_LEFT: wind_extra -= 1; break;
+                case KEY_RIGHT: wind_extra += 1; break;
+                case KEY_UP: density_mul *= 1.25; break;
+                case KEY_DOWN: density_mul /= 1.25; break;
+                }
+                if (ch == KEY_LEFT || ch == KEY_RIGHT) {
+                    snprintf(status, sizeof(status), " wind %+.1f ", cfg.wind + wind_extra);
+                    status_until = t0 + 1.5;
+                } else if (ch == KEY_UP || ch == KEY_DOWN) {
+                    snprintf(status, sizeof(status), " snow %.3f ", cfg.density * density_mul);
+                    status_until = t0 + 1.5;
+                }
+                continue;
+            }
             switch (ch) {
             case 'q': case 'Q': case 27: quit_flag = 1; break;
             case 'r': case 'R': reload_flag = 1; break;
             case 'c': case 'C': snow_clear_drifts(&snow); break;
-            case 'o': case 'O':
+            case 'o': case 'O': settings_open(&ui); break;
+            case 'e': case 'E':
                 open_config(path);
                 reload_flag = 1;
                 last = now(); /* no time jump after the editor */
                 break;
-            case KEY_LEFT: wind_extra -= 1; break;
-            case KEY_RIGHT: wind_extra += 1; break;
-            case KEY_UP: density_mul *= 1.25; break;
-            case KEY_DOWN: density_mul /= 1.25; break;
             case '+': case '=': sens_mul *= 1.1; if (core) core->sens *= 1.1; break;
             case '-': case '_': sens_mul /= 1.1; if (core) core->sens /= 1.1; break;
-            }
-            if (ch == KEY_LEFT || ch == KEY_RIGHT) {
-                snprintf(status, sizeof(status), " wind %+.1f ", cfg.wind + wind_extra);
-                status_until = t0 + 1.5;
-            } else if (ch == KEY_UP || ch == KEY_DOWN) {
-                snprintf(status, sizeof(status), " snow %.3f ", cfg.density * density_mul);
-                status_until = t0 + 1.5;
             }
         }
 
@@ -186,17 +213,24 @@ int main(int argc, char **argv) {
                 snprintf(status, sizeof(status), " config error: %s ", err);
                 status_until = t0 + 5;
             } else {
-                if (audio_changed(&cfg, &next)) {
-                    audio_stop(&audio);
-                    if (next.audio) audio_start(&audio, next.method, next.source, next.sample_rate, RING);
-                }
+                prev_cfg = cfg;
                 cfg = next;
-                core_destroy(core);
-                core = NULL;
-                draw_init_colors(&cfg);
+                reapply = 1;
                 snprintf(status, sizeof(status), " config reloaded ");
                 status_until = t0 + 1.5;
             }
+        }
+        /* Apply a changed cfg: audio thread, fft core, colors. prev_cfg is what is running now. */
+        if (reapply) {
+            reapply = 0;
+            if (audio_changed(&prev_cfg, &cfg)) {
+                audio_stop(&audio);
+                if (cfg.audio) audio_start(&audio, cfg.method, cfg.source, cfg.sample_rate, RING);
+            }
+            prev_cfg = cfg;
+            core_destroy(core);
+            core = NULL;
+            draw_init_colors(&cfg);
         }
 
         /* audio: the cava pipeline, samples -> fft -> smoothed bands -> per column level */
@@ -235,7 +269,8 @@ int main(int argc, char **argv) {
         last = t0;
         if (dt > 0.1) dt = 0.1;
         snow_update(&snow, &cfg, lvl, dt, wind_extra, density_mul);
-        draw_frame(&snow, &cfg, t0 < status_until ? status : NULL);
+        draw_frame(&snow, &cfg, t0 < status_until && !ui.open ? status : NULL);
+        if (ui.open) settings_draw(&ui, &cfg, path);
         refresh();
 
         double frame = 1.0 / cfg.framerate;
