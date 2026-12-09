@@ -1,45 +1,45 @@
 # snowva ❄
 
-Снігопад у терміналі, зроблений за зразком [cava](https://github.com/karlstav/cava):
-C, ncurses, конфіг у `~/.config/snowva/config`, живе перезавантаження конфігу.
-За замовчуванням сніг просто падає. Якщо в конфігу ввімкнути `[audio] enable = 1`,
-сніг реагує на музику через той самий конвеєр, що в cava:
-Pulse/PipeWire або FIFO → FFT (fftw3) → gravity, noise_reduction, autosens, monstercat.
+Terminal snowfall, built the way [cava](https://github.com/karlstav/cava) is built:
+C, ncurses, a config at `~/.config/snowva/config`, live config reload.
+By default the snow just falls. Set `[audio] enable = 1` and the snow reacts to music
+through the same pipeline cava uses:
+Pulse/PipeWire or FIFO → FFT (fftw3) → gravity, noise_reduction, autosens, monstercat.
 
-## Збірка
+## Build
 
-Залежності: `ncurses`, `fftw`, `libpulse`.
+Dependencies: `ncurses`, `fftw`, `libpulse`.
 
 ```sh
 make
-make install        # у ~/.local/bin, PREFIX=/usr/local для системи
+make install        # to ~/.local/bin, PREFIX=/usr/local for system-wide
 ```
 
-## Запуск
+## Run
 
 ```sh
-snowva              # конфіг ~/.config/snowva/config, створюється при першому запуску
-snowva -p file      # інший конфіг
+snowva              # config ~/.config/snowva/config, created on first run
+snowva -p file      # another config
 ```
 
-Клавіші: `↑/↓` більше/менше снігу, `←/→` вітер, `+/-` чутливість до звуку,
-`c` прибрати кучугури, `o` налаштування, `e` відкрити конфіг у `$VISUAL`/`$EDITOR` (або `nano`),
-`r` перечитати конфіг, `q` вийти.
+Keys: `↑/↓` more/less snow, `←/→` wind, `+/-` audio sensitivity,
+`c` clear drifts, `o` settings, `e` open the config in `$VISUAL`/`$EDITOR` (or `nano`),
+`r` reload config, `q` quit.
 
-## Налаштування
+## Settings
 
-`o` відкриває меню поверх снігу. Там є всі параметри конфігу, згруповані за розділами.
-Кожна зміна одразу видна й зберігається в `~/.config/snowva/config`, коментарі у файлі лишаються.
+`o` opens a menu on top of the snow with every config option, grouped by section.
+Each change shows up at once and is saved to `~/.config/snowva/config`; comments in the file are kept.
 
-`↑↓` вибір, `←→` змінити (`Shift` крок ×10), `Enter` ввести значення (hex-колір, гліфи, джерело),
-`Tab` наступний розділ, `d` типове значення, `e` редактор, `o` або `Esc` закрити.
+`↑↓` select, `←→` change (`Shift` for ×10 steps), `Enter` type a value (hex color, glyphs, source),
+`Tab` next section, `d` default value, `e` editor, `o` or `Esc` close.
 
-## Конфіг
+## Config
 
-Усі параметри з поясненнями: `example_files/config`.
-Головні секції: `[snow]` (кількість, швидкість, вітер, гліфи), `[drifts]` (кучугури),
-`[color]` (кольори, градієнт), `[audio]` і `[smoothing]` (реакція на звук).
+Every option with a comment: `example_files/config`.
+Main sections: `[snow]` (amount, speed, wind, glyphs), `[drifts]`,
+`[color]` (colors, gradient), `[audio]` and `[smoothing]` (sound reaction).
 
-## Ліцензія
+## License
 
 MIT

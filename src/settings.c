@@ -32,58 +32,58 @@ static const char *const glyph_sets[] = {"· ∗ ✻ ❅ ❆ ❄", "❄ ❅ ❆"
 
 #define O(f) offsetof(struct config, f)
 #define H(label) {S_HEADER, NULL, NULL, label, 0, 0, 0, 0, NULL}
-#define GC(n) {S_COLOR, "color", "gradient_color_" #n, "  колір " #n, O(gradient_colors[n - 1]), 0, 0, 0, colors}
+#define GC(n) {S_COLOR, "color", "gradient_color_" #n, "  color " #n, O(gradient_colors[n - 1]), 0, 0, 0, colors}
 
 static const struct setting items[] = {
-    H("Сніг"),
-    {S_DOUBLE, "snow", "density", "Кількість снігу", O(density), 0, 3, 0.01, NULL},
-    {S_DOUBLE, "snow", "speed", "Швидкість падіння", O(speed), 0.5, 40, 0.5, NULL},
-    {S_DOUBLE, "snow", "speed_variation", "Різна швидкість", O(speed_variation), 0, 1, 0.05, NULL},
-    {S_DOUBLE, "snow", "wind", "Вітер", O(wind), -30, 30, 0.5, NULL},
-    {S_DOUBLE, "snow", "wobble", "Гойдання", O(wobble), 0, 10, 0.1, NULL},
-    {S_INT, "snow", "max_flakes", "Макс. сніжинок", O(max_flakes), 100, 20000, 100, NULL},
-    {S_GLYPHS, "snow", "glyphs", "Сніжинки", 0, 0, 0, 0, glyph_sets},
+    H("Snow"),
+    {S_DOUBLE, "snow", "density", "Amount of snow", O(density), 0, 3, 0.01, NULL},
+    {S_DOUBLE, "snow", "speed", "Fall speed", O(speed), 0.5, 40, 0.5, NULL},
+    {S_DOUBLE, "snow", "speed_variation", "Speed variation", O(speed_variation), 0, 1, 0.05, NULL},
+    {S_DOUBLE, "snow", "wind", "Wind", O(wind), -30, 30, 0.5, NULL},
+    {S_DOUBLE, "snow", "wobble", "Wobble", O(wobble), 0, 10, 0.1, NULL},
+    {S_INT, "snow", "max_flakes", "Max flakes", O(max_flakes), 100, 20000, 100, NULL},
+    {S_GLYPHS, "snow", "glyphs", "Flakes", 0, 0, 0, 0, glyph_sets},
 
-    H("Кучугури"),
-    {S_BOOL, "drifts", "enable", "Кучугури", O(drifts), 0, 1, 1, NULL},
-    {S_DOUBLE, "drifts", "max_height", "Макс. висота, %", O(drift_max_height), 0, 100, 5, NULL},
-    {S_DOUBLE, "drifts", "melt", "Танення", O(melt), 0, 1, 0.005, NULL},
-    {S_DOUBLE, "drifts", "flake_mass", "Вага сніжинки", O(flake_mass), 0.01, 2, 0.01, NULL},
-    {S_BOOL, "drifts", "avalanche", "Згладжувати", O(avalanche), 0, 1, 1, NULL},
+    H("Drifts"),
+    {S_BOOL, "drifts", "enable", "Drifts", O(drifts), 0, 1, 1, NULL},
+    {S_DOUBLE, "drifts", "max_height", "Max height, %", O(drift_max_height), 0, 100, 5, NULL},
+    {S_DOUBLE, "drifts", "melt", "Melt", O(melt), 0, 1, 0.005, NULL},
+    {S_DOUBLE, "drifts", "flake_mass", "Flake mass", O(flake_mass), 0.01, 2, 0.01, NULL},
+    {S_BOOL, "drifts", "avalanche", "Avalanche", O(avalanche), 0, 1, 1, NULL},
 
-    H("Кольори"),
-    {S_COLOR, "color", "background", "Фон", O(background), 0, 0, 0, colors},
-    {S_COLOR, "color", "foreground", "Сніжинки", O(foreground), 0, 0, 0, colors},
-    {S_COLOR, "color", "drift", "Кучугури", O(drift_color), 0, 0, 0, colors},
-    {S_BOOL, "color", "gradient", "Градієнт", O(gradient), 0, 1, 1, NULL},
-    {S_ENUM, "color", "color_by", "Градієнт за", O(color_by), 0, 0, 0, color_bys},
-    {S_INT, "color", "gradient_count", "Кольорів у градієнті", O(gradient_count), 2, 8, 1, NULL},
+    H("Colors"),
+    {S_COLOR, "color", "background", "Background", O(background), 0, 0, 0, colors},
+    {S_COLOR, "color", "foreground", "Flakes", O(foreground), 0, 0, 0, colors},
+    {S_COLOR, "color", "drift", "Drifts", O(drift_color), 0, 0, 0, colors},
+    {S_BOOL, "color", "gradient", "Gradient", O(gradient), 0, 1, 1, NULL},
+    {S_ENUM, "color", "color_by", "Gradient by", O(color_by), 0, 0, 0, color_bys},
+    {S_INT, "color", "gradient_count", "Gradient colors", O(gradient_count), 2, 8, 1, NULL},
     GC(1), GC(2), GC(3), GC(4), GC(5), GC(6), GC(7), GC(8),
 
-    H("Звук"),
-    {S_BOOL, "audio", "enable", "Реакція на звук", O(audio), 0, 1, 1, NULL},
-    {S_ENUM, "audio", "method", "Джерело", O(method), 0, 0, 0, methods},
-    {S_TEXT, "audio", "source", "Пристрій / fifo", O(source), 0, 0, 0, NULL},
-    {S_BOOL, "audio", "autosens", "Автечутливість", O(autosens), 0, 1, 1, NULL},
-    {S_DOUBLE, "audio", "sensitivity", "Чутливість, %", O(sensitivity), 10, 1000, 10, NULL},
-    {S_INT, "audio", "bands", "Смуг (0 = авто)", O(bands), 0, 512, 1, NULL},
-    {S_INT, "audio", "band_width", "Ширина смуги", O(band_width), 1, 10, 1, NULL},
-    {S_INT, "audio", "lower_cutoff_freq", "Нижня частота, Гц", O(lower_cutoff_freq), 20, 1000, 10, NULL},
-    {S_INT, "audio", "higher_cutoff_freq", "Верхня частота, Гц", O(higher_cutoff_freq), 1000, 20000, 500, NULL},
-    {S_DOUBLE, "audio", "density", "Сніг від звуку", O(audio_density), 0, 30, 0.5, NULL},
-    {S_DOUBLE, "audio", "speed_boost", "Прискорення нових", O(speed_boost), 0, 5, 0.1, NULL},
-    {S_DOUBLE, "audio", "react", "Прискорення в польоті", O(react), 0, 5, 0.1, NULL},
-    {S_DOUBLE, "audio", "burst", "Сніг на ударах", O(burst), 0, 20, 0.5, NULL},
+    H("Audio"),
+    {S_BOOL, "audio", "enable", "React to sound", O(audio), 0, 1, 1, NULL},
+    {S_ENUM, "audio", "method", "Method", O(method), 0, 0, 0, methods},
+    {S_TEXT, "audio", "source", "Source / fifo", O(source), 0, 0, 0, NULL},
+    {S_BOOL, "audio", "autosens", "Autosens", O(autosens), 0, 1, 1, NULL},
+    {S_DOUBLE, "audio", "sensitivity", "Sensitivity, %", O(sensitivity), 10, 1000, 10, NULL},
+    {S_INT, "audio", "bands", "Bands (0 = auto)", O(bands), 0, 512, 1, NULL},
+    {S_INT, "audio", "band_width", "Band width", O(band_width), 1, 10, 1, NULL},
+    {S_INT, "audio", "lower_cutoff_freq", "Lower cutoff, Hz", O(lower_cutoff_freq), 20, 1000, 10, NULL},
+    {S_INT, "audio", "higher_cutoff_freq", "Higher cutoff, Hz", O(higher_cutoff_freq), 1000, 20000, 500, NULL},
+    {S_DOUBLE, "audio", "density", "Snow from sound", O(audio_density), 0, 30, 0.5, NULL},
+    {S_DOUBLE, "audio", "speed_boost", "Speed boost", O(speed_boost), 0, 5, 0.1, NULL},
+    {S_DOUBLE, "audio", "react", "React in flight", O(react), 0, 5, 0.1, NULL},
+    {S_DOUBLE, "audio", "burst", "Burst on beats", O(burst), 0, 20, 0.5, NULL},
 
-    H("Згладжування"),
+    H("Smoothing"),
     {S_DOUBLE, "smoothing", "monstercat", "Monstercat", O(monstercat), 0, 5, 0.1, NULL},
     {S_BOOL, "smoothing", "waves", "Waves", O(waves), 0, 1, 1, NULL},
     {S_DOUBLE, "smoothing", "noise_reduction", "Noise reduction", O(noise_reduction), 0, 100, 1, NULL},
     {S_DOUBLE, "smoothing", "gravity", "Gravity, %", O(gravity), 0, 500, 10, NULL},
 
-    H("Загальні"),
-    {S_INT, "general", "framerate", "Кадрів на секунду", O(framerate), 1, 240, 5, NULL},
-    {S_BOOL, "general", "live-config", "Стежити за файлом", O(live_config), 0, 1, 1, NULL},
+    H("General"),
+    {S_INT, "general", "framerate", "Framerate", O(framerate), 1, 240, 5, NULL},
+    {S_BOOL, "general", "live-config", "Live config", O(live_config), 0, 1, 1, NULL},
 };
 #define N_ITEMS ((int)(sizeof(items) / sizeof(items[0])))
 
@@ -113,16 +113,16 @@ static int set_value(struct settings_ui *ui, struct config *c, const char *path,
                      const char *val) {
     char err[256];
     if (config_set(c, s->section, s->key, val, err, sizeof(err))) {
-        snprintf(ui->msg, sizeof(ui->msg), "помилка: %s", err);
+        snprintf(ui->msg, sizeof(ui->msg), "error: %s", err);
         return SETTINGS_NONE;
     }
     /* Save what validation kept, not what was typed. */
     char saved[256];
     get_value(s, c, saved, sizeof(saved));
     if (config_save_key(path, s->section, s->key, saved, err, sizeof(err)))
-        snprintf(ui->msg, sizeof(ui->msg), "не зберіглось: %s", err);
+        snprintf(ui->msg, sizeof(ui->msg), "not saved: %s", err);
     else
-        snprintf(ui->msg, sizeof(ui->msg), "збережено: [%s] %s = %s", s->section, s->key, saved);
+        snprintf(ui->msg, sizeof(ui->msg), "saved: [%s] %s = %s", s->section, s->key, saved);
     return SETTINGS_CHANGED;
 }
 
@@ -310,7 +310,7 @@ void settings_draw(const struct settings_ui *ui, const struct config *cfg, const
     mvaddstr(y0 + bh - 1, x0 + bw - 1, "╯");
     attroff(COLOR_PAIR(PAIR_PANEL));
     attron(COLOR_PAIR(PAIR_HEAD) | A_BOLD);
-    mvaddstr(y0, x0 + 2, " ❄ snowva · налаштування ");
+    mvaddstr(y0, x0 + 2, " ❄ snowva · settings ");
     attroff(COLOR_PAIR(PAIR_HEAD) | A_BOLD);
 
     /* list, scrolled so the selection is visible */
@@ -340,7 +340,7 @@ void settings_draw(const struct settings_ui *ui, const struct config *cfg, const
         } else if (!val[0]) {
             snprintf(shown, sizeof(shown), sel ? "‹ — ›" : "  —");
         } else if (s->t == S_BOOL) {
-            snprintf(shown, sizeof(shown), "%s", atoi(val) ? "● увімкнено" : "○ вимкнено");
+            snprintf(shown, sizeof(shown), "%s", atoi(val) ? "● on" : "○ off");
         } else {
             snprintf(shown, sizeof(shown), sel ? "‹ %s ›" : "  %s", val);
         }
@@ -367,8 +367,8 @@ void settings_draw(const struct settings_ui *ui, const struct config *cfg, const
         snprintf(line, sizeof(line), "%s", ui->msg);
     else
         snprintf(line, sizeof(line), "[%s] %s", s->section, s->key);
-    const char *help1 = ui->editing ? "Enter зберегти   Esc скасувати" : "↑↓ вибір   ←→ змінити   Shift+←→ ×10   Enter ввести";
-    const char *help2 = ui->editing ? "" : "Tab розділ   d типово   e редактор   o закрити";
+    const char *help1 = ui->editing ? "Enter save   Esc cancel" : "↑↓ select   ←→ change   Shift+←→ ×10   Enter type value";
+    const char *help2 = ui->editing ? "" : "Tab next section   d default   e editor   o close";
     attron(COLOR_PAIR(PAIR_DIM));
     for (int k = 4; k >= 2; k--) mvhline(y0 + bh - k, x0 + 1, ' ', bw - 2);
     put(y0 + bh - 4, x0 + 3, line, bw - 6);
