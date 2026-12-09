@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -34,6 +35,28 @@ static time_t mtime_of(const char *path) {
     return stat(path, &st) ? 0 : st.st_mtime;
 }
 
+/* Leave curses, run $VISUAL / $EDITOR (nano or vi if unset) on the config, come back. */
+static void open_config(const char *path) {
+    const char *ed = getenv("VISUAL");
+    if (!ed || !*ed) ed = getenv("EDITOR");
+    if (!ed || !*ed) ed = access("/usr/bin/nano", X_OK) == 0 ? "nano" : "vi";
+
+    def_prog_mode();
+    endwin();
+    signal(SIGINT, SIG_IGN); /* Ctrl+C belongs to the editor now */
+    pid_t pid = fork();
+    if (pid == 0) {
+        signal(SIGINT, SIG_DFL);
+        execlp("sh", "sh", "-c", "exec $0 \"$1\"", ed, path, (char *)NULL);
+        _exit(127);
+    }
+    if (pid > 0) waitpid(pid, NULL, 0);
+    signal(SIGINT, on_quit);
+    reset_prog_mode();
+    clearok(stdscr, TRUE);
+    refresh();
+}
+
 static void usage(void) {
     printf("Usage: snowva [options]\n"
            "snowva — console snowfall, built like cava. Can also react to sound.\n\n"
@@ -46,6 +69,7 @@ static void usage(void) {
            "  left / right    wind to the left / right\n"
            "  + / -           audio sensitivity (with [audio] enable = 1)\n"
            "  c               clear drifts\n"
+           "  o               open config in $VISUAL / $EDITOR\n"
            "  r               reload config\n"
            "  q or ESC        quit\n");
 }
@@ -125,6 +149,11 @@ int main(int argc, char **argv) {
             case 'q': case 'Q': case 27: quit_flag = 1; break;
             case 'r': case 'R': reload_flag = 1; break;
             case 'c': case 'C': snow_clear_drifts(&snow); break;
+            case 'o': case 'O':
+                open_config(path);
+                reload_flag = 1;
+                last = now(); /* no time jump after the editor */
+                break;
             case KEY_LEFT: wind_extra -= 1; break;
             case KEY_RIGHT: wind_extra += 1; break;
             case KEY_UP: density_mul *= 1.25; break;
